@@ -1,9 +1,5 @@
-# SidelineReel | Product Manager Assessment
+# SidelineReel 
 **Smriti Aggarwal | Ajaia LLC**
-
-**Video walkthrough:** [Insert video link]  
-**Interactive prototype:** https://claude.ai/artifact/VN6uHWAfM4LB4yNgHeMWJR  
-**Resume:** [Insert public resume link]  
 **Company:** https://ajaia.ai
 
 ---
