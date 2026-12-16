@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SidelineReel: roster verification</title>
+<meta name="claude:search" content="Interactive prototype of a youth soccer highlight app. A coach runs simulated AI detection, verifies uncertain jersey-number matches, previews and sends a match recap, and a parent can report a clip that shows the wrong child. Sample data only; no real video or recognition. Like a sports-tech SaaS dashboard.">
+<style>
+:root{--bg:#f2f5f9;--card:#fff;--fg:#10223d;--mute:#52627a;--line:#d5dde8;--acc:#0b6b4f;--on:#fff;--nav:#0f2747;--turf:#2f6f4a;
+--g:#0a6b43;--gb:#dff5e8;--o:#8a4b00;--ob:#fdeccd;--r:#a3201a;--rb:#fde2e0;--x:#46515a;--xb:#e6eaed;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1424;--card:#13203a;--fg:#e8eef8;--mute:#9fb0c8;--line:#26365a;--acc:#5fd0a8;--on:#07140e;--nav:#091226;--turf:#24543a;
+--g:#6fdba5;--gb:#12392a;--o:#f5c56b;--ob:#3a2c10;--r:#ff9b94;--rb:#471a17;--x:#c3cdd4;--xb:#27323a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1424;--card:#13203a;--fg:#e8eef8;--mute:#9fb0c8;--line:#26365a;--acc:#5fd0a8;--on:#07140e;--nav:#091226;--turf:#24543a;
+--g:#6fdba5;--gb:#12392a;--o:#f5c56b;--ob:#3a2c10;--r:#ff9b94;--rb:#471a17;--x:#c3cdd4;--xb:#27323a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--nav);z-index:10}
+header{background:var(--nav);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:9}
+.hd{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.logo{font-weight:800;font-size:19px;display:flex;gap:8px;align-items:center}.logo i{width:24px;height:24px;border-radius:7px;background:#3ddc97;display:inline-block}
+.seg{display:flex;border:1px solid #ffffff55;border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:#fff;padding:6px 12px}
+.seg button[aria-pressed=true]{background:#fff;color:#0f2747;font-weight:700}
+nav{max-width:1040px;margin:0 auto;padding:0 16px;display:flex;gap:2px;overflow-x:auto}
+nav button{background:transparent;border:0;border-radius:0;color:#cfd9ea;padding:10px 12px;white-space:nowrap;border-bottom:3px solid transparent}
+nav button[aria-current=page]{color:#fff;border-bottom-color:#3ddc97;font-weight:700}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 8px;outline:0}
+h1{font-size:24px;margin:0 0 2px}h2{font-size:18px;margin:22px 0 8px}h3{font-size:16px;margin:0 0 4px}p{margin:4px 0 12px}
+.m{color:var(--mute);font-size:13px}
+button,select,input{font:inherit}
+button,select{border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 13px;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+button.d{border-color:var(--r);color:var(--r)}button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sim{background:var(--ob);color:var(--o);border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k{font-size:30px;font-weight:800;line-height:1.1}.k small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.bar{height:10px;background:var(--xb);border-radius:6px;overflow:hidden}.bar b{display:block;height:100%;background:var(--acc)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.grow{flex:1 1 240px;min-width:0}
+.th{width:132px;height:92px;flex:none;background:var(--turf);border-radius:8px;display:grid;place-items:center;color:#fff;font-size:11px;text-align:center}
+.th b{display:block;background:#fff;color:#10223d;font-size:26px;padding:0 12px;border-radius:6px 6px 2px 2px;margin-bottom:2px}
+.cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.cl .card{margin:0}
+.bd{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.s-auto,.s-ok{background:var(--gb);color:var(--g)}.s-review{background:var(--ob);color:var(--o)}.s-out{background:var(--rb);color:var(--r)}.s-unk{background:var(--xb);color:var(--x)}
+.why{background:var(--ob);color:var(--o);border-radius:6px;padding:3px 8px;font-size:13px;display:block;margin:4px 0}
+.a{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 -3px var(--acc)}
+.ok{background:var(--gb);color:var(--g);border-radius:8px;padding:8px 12px;margin:8px 0}
+.spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;display:inline-block;vertical-align:-3px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.vid{aspect-ratio:16/7;max-height:220px;width:100%;background:var(--turf);border-radius:10px;display:grid;place-items:center;color:#fff;text-align:center;padding:8px;box-sizing:border-box}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+ul.lg{margin:0;padding-left:18px;font-size:13px;color:var(--mute)}
+footer{max-width:1040px;margin:12px auto 28px;padding:0 16px;font-size:13px;color:var(--mute)}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><div class="hd"><div class="logo"><i></i>SidelineReel</div>
+<div class="seg" role="group" aria-label="Viewing as"><button data-a="role" data-id="coach" id="rc">Coach view</button><button data-a="role" data-id="parent" id="rp">Parent view</button></div></div>
+<nav id="nav" aria-label="Sections"></nav></header>
+<main id="v" tabindex="-1" aria-live="polite"></main>
+<footer><button id="reset">Reset demo</button>
+<p>Prototype with fictional players and sample clips. AI detection is simulated: footage is drawn as a jersey crop and no recognition model runs. A product in the <a href="https://ajaia.ai" target="_blank" rel="noopener">Ajaia</a> suite.</p></footer>
+<script>
+const TEAM="Ridgeline Youth Soccer Club",COACH="Coach Rivera";
+const MATCHES=[{name:"Ridgeline vs. Northfield",date:"Sat, 12 Dec 2026",data:true},{name:"Ridgeline vs. Eastbrook",date:"Sat, 5 Dec 2026",data:false}];
+const R=[{n:1,p:"Aarav"},{n:4,p:"Rohan"},{n:7,p:"Theo"},{n:11,p:"Kabir"},{n:12,p:"Lena"},{n:14,p:"Vihaan"}];
+const AMB={1:[11],11:[1],4:[14],14:[4]};
+// id, minute in match, number the model read, confidence, duplicate number on the pitch
+const SEED=[["A","08:14",14,.72],["B","12:40",4,.91],["C","15:05",7,.98],["D","19:30",12,.58],["E","23:12",12,.95],["F","26:48",7,.96],
+["G","31:20",7,.94,1],["H","35:02",11,.93],["I","41:15",12,.92],["J","47:33",7,.99],["K","52:10",1,.89],["L","58:44",14,.96]];
+const LBL={auto:"Auto-approved",ok:"Approved by coach",review:"Needs review",out:"Rejected",unk:"Unidentified"};
+const nm=n=>R.find(r=>r.n==n).p;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fresh=()=>({page:"dashboard",role:"coach",det:false,busy:false,file:"",match:0,clips:[],log:[],vid:null,sent:false,child:7,note:"",play:null,prev:false,flash:""});
+let S=fresh();
+try{const t=sessionStorage.getItem("sr");if(t)S={...fresh(),...JSON.parse(t),busy:false}}catch(e){}
+const PAGES=[["dashboard","Dashboard"],["match","Match and video"],["results","AI results"],["verify","Verify clips"],["recap","Match recap"],["parent","Parent reel"]];
+const M=()=>MATCHES[S.match];
+const isOk=c=>c.st==="auto"||c.st==="ok";
+const cnt=s=>S.clips.filter(c=>c.st===s).length;
+const now=()=>new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const logit=(by,what)=>S.log.unshift({by,what,t:now()});
+function reasons(c){const r=[];
+if(c.flag)r.push("A parent reported this clip as not their child");
+if(c.dup)r.push(`Duplicate jersey number: #${c.read} is also worn on the opposing team`);
+if(AMB[c.read])r.push(`#${c.read} can be mistaken for ${AMB[c.read].map(x=>"#"+x+" "+nm(x)).join(", ")} on this roster`);
+if(c.conf<.6)r.push("Confidence below 60%, held for manual review");else if(c.conf<.9)r.push("Confidence 60–89%, manual review required");
+return r}
+function detect(){S.clips=SEED.map(([id,ts,read,conf,dup])=>{const c={id,ts,read,conf,dup:!!dup,n:read,flag:false,rep:null};c.st=reasons(c).length?"review":"auto";return c});
+S.det=true;S.busy=false;S.vid=null;logit("System","Simulated AI detection found "+S.clips.length+" clips; "+cnt("auto")+" auto-approved, "+cnt("review")+" sent to the coach")}
+const th=c=>`<div class="th"><div><b>#${c.read}</b>sample frame</div></div>`;
+const bd=c=>`<span class="bd s-${c.st}">${LBL[c.st]}</span>`;
+const opts=sel=>R.map(r=>`<option value="${r.n}" ${r.n==sel?"selected":""}>#${r.n} ${r.p}</option>`).join("");
+const empty=()=>`<div class="card"><h3>No clips yet</h3><p>Run the simulated AI detection on the sample match to generate clips.</p><button class="p" data-a="go" data-id="match">Go to match and video</button></div>`;
+
+function dashboard(){const t=S.clips.length,p=cnt("review"),pct=t?Math.round((t-p)/t*100):0;
+const K=(n,l)=>`<div class="card k">${n}<small>${l}</small></div>`;
+return `<h1>${TEAM}</h1><p class="m">${M().name} · ${M().date}</p>
+<div class="sim">Simulated AI: results come from sample data. Figures below update live as you review.</div>`+
+(S.det?`<div class="grid">${K(t,"Total clips detected")}${K(cnt("auto"),"Auto-approved")}${K(cnt("ok"),"Approved by coach")}${K(p,"Awaiting review")}${K(cnt("out"),"Rejected")}${K(cnt("unk"),"Unidentified")}</div>
+<div class="card"><b>Review progress: ${pct}%</b> <span class="m">(${t-p} of ${t} clips resolved)</span><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Review progress"><b style="width:${pct}%"></b></div>
+<div class="a"><button class="p" data-a="go" data-id="verify">Review pending clips${p?" ("+p+")":""}</button><button data-a="go" data-id="recap">View match recap</button></div></div>`:empty())+
+`<h2>Activity record</h2><div class="card">${S.log.length?`<ul class="lg">${S.log.slice(0,8).map(l=>`<li>${l.t} · <b>${esc(l.by)}</b>: ${esc(l.what)}</li>`).join("")}</ul>`:`<span class="m">No activity yet.</span>`}</div>`}
+
+function match(){const m=M(),dis=S.busy||!m.data;
+return `<h1>Match and video</h1><p class="m">Pick a match, optionally attach a video, then run detection.</p>
+<div class="card"><label class="m" for="ms">Match</label><br><select id="ms" data-a="match">${MATCHES.map((x,i)=>`<option value="${i}" ${i==S.match?"selected":""}>${x.name} · ${x.date}</option>`).join("")}</select>
+${m.data?"":`<p class="why">This match has no sample footage. Choose Ridgeline vs. Northfield to run the demo.</p>`}
+<div class="vid" style="margin-top:12px"><div>${S.busy?`<span class="spin"></span> Simulated AI is scanning for highlights…`:S.det?"Detection finished: "+S.clips.length+" sample clips":"Video preview area<br><small>"+(S.file?esc(S.file):"Sample match footage")+"</small>"}</div></div>
+<div class="a"><label class="m" for="up">Sample video upload</label><input type="file" id="up" accept="video/*"></div>
+${S.file?`<p class="ok">Upload received: ${esc(S.file)}. The demo does not analyse your file; it uses the labelled sample clips.</p>`:""}
+<div class="a"><button class="p" data-a="detect" ${dis?"disabled":""}>${S.det?"Run AI detection again":"Run AI detection"}</button><button data-a="go" data-id="results" ${S.det?"":"disabled"}>View results</button></div>
+${S.det?`<p class="m">Running again restores the original sample decisions for this match.</p>`:""}</div>`}
+
+function results(){if(!S.det)return `<h1>AI detection results</h1>`+empty();
+return `<h1>AI detection results</h1><p class="m">${M().name} · simulated detection, sample data</p>
+<div class="cl">${S.clips.map(c=>`<div class="card"><div class="row">${th(c)}<div class="grow"><h3>Clip ${c.id} · ${c.ts}</h3>
+Detected #${c.read} · Suggested ${nm(c.read)}<br>Confidence ${Math.round(c.conf*100)}%<br>${bd(c)}
+${c.st==="review"?reasons(c).map(r=>`<span class="why">${r}</span>`).join(""):""}
+${isOk(c)&&c.n!=c.read?`<div class="m">Assigned to #${c.n} ${nm(c.n)}</div>`:""}
+<div class="a"><button data-a="open" data-id="${c.id}">${c.st==="review"?"Review clip":"Open clip"}</button></div></div></div></div>`).join("")}</div>`}
+
+function verify(){if(!S.det)return `<h1>Verify clips</h1>`+empty();
+const q=S.clips.filter(c=>c.st==="review");let c=S.clips.find(x=>x.id===S.vid)||q[0];
+const head=`<h1>Coach verification</h1><p class="m">Uncertain clips are held back and never reach a child’s reel until you verify them.</p>
+<details class="card"><summary>Demo rules (illustrative starting points, not validated model performance)</summary><ul class="lg"><li>90% or above with no ambiguity: automatic approval</li><li>60–89%: manual review</li><li>Below 60%: held for manual review</li><li>Similar or duplicate jersey numbers: manual review whatever the confidence</li></ul></details>
+<div class="chips" role="group" aria-label="Clips awaiting review">${q.length?q.map(x=>`<button data-a="open" data-id="${x.id}" aria-pressed="${c&&x.id===c.id}">Clip ${x.id} · #${x.read}</button>`).join(""):""}</div>`;
+if(!c)return head+`<div class="card"><h3>Nothing left to check</h3><p>Every clip has a decision.</p><button class="p" data-a="go" data-id="recap">Preview the recap</button></div>`;
+return head+`<div class="card"><div class="row">${th(c)}<div class="grow"><h3>Clip ${c.id} · ${c.ts} ${bd(c)}</h3>
+Detected number: <b>#${c.read}</b><br>AI suggestion: <b>${nm(c.read)}</b> (${Math.round(c.conf*100)}% confidence)<br>Currently assigned: <b>#${c.n} ${nm(c.n)}</b>
+<div class="bar" aria-hidden="true" style="margin:6px 0"><b style="width:${Math.round(c.conf*100)}%"></b></div>
+${reasons(c).map(r=>`<span class="why">${r}</span>`).join("")||`<span class="m">No flags on this clip.</span>`}</div></div>
+<div class="a"><button class="p" data-a="confirm" data-id="${c.id}">Confirm player (${nm(c.n)})</button>
+<label class="m" for="as">Assign another player</label><select id="as" aria-label="Roster">${opts(c.n)}</select><button data-a="assign" data-id="${c.id}">Assign selected player</button></div>
+<div class="a"><button data-a="unk" data-id="${c.id}">Cannot identify</button><button class="d" data-a="out" data-id="${c.id}">Reject clip</button></div>
+<p class="m">Unidentified and rejected clips are excluded from every recap and reel.</p></div>`+(S.flash?`<div class="ok">${esc(S.flash)}</div>`:"")+
+`<h2>Roster</h2><div class="card tw"><table><tr><th>Jersey</th><th>Player</th><th>Approved clips</th></tr>${R.map(r=>`<tr><td>#${r.n}</td><td>${r.p}</td><td>${S.clips.filter(x=>isOk(x)&&x.n==r.n).length}</td></tr>`).join("")}</table></div>`}
+
+function recap(){if(!S.det)return `<h1>Match recap</h1>`+empty();
+const good=S.clips.filter(isOk),held=S.clips.length-good.length,pend=cnt("review"),fam=R.filter(r=>good.some(c=>c.n==r.n)).length;
+return `<h1>Match recap: ${M().name}</h1><p class="m">${M().date} · built only from approved clips</p>
+<div class="grid"><div class="card k">${good.length}<small>Approved clips included</small></div><div class="card k">${held}<small>Excluded (${pend} awaiting review, ${cnt("out")} rejected, ${cnt("unk")} unidentified)</small></div><div class="card k">${fam}<small>Families with a reel</small></div></div>
+<div class="card"><h3>Approved highlights</h3>${good.length?`<div class="tw"><table><tr><th>Clip</th><th>Time</th><th>Player</th><th>Approved by</th></tr>${good.map(c=>`<tr><td>${c.id}</td><td>${c.ts}</td><td>#${c.n} ${nm(c.n)}</td><td>${c.st==="auto"?"System (auto)":COACH}</td></tr>`).join("")}</table></div>`:`<p class="m">No approved clips yet.</p>`}
+<div class="a"><button data-a="prev">${S.prev?"Hide preview":"Preview recap"}</button><button class="p" data-a="send">${S.sent?"Send again (simulated)":"Send weekly recap"}</button></div></div>
+${S.prev?`<div class="card"><h3>Preview: what families receive</h3>${R.map(r=>{const m=good.filter(c=>c.n==r.n);return `<p><b>#${r.n} ${r.p}</b>: ${m.length?m.map(c=>c.id+" ("+c.ts+")").join(", "):`<span class="m">no confirmed clips, so no personal reel this week</span>`}</p>`}).join("")}</div>`:""}
+${S.sent?`<div class="ok">Recap sent (simulated; no real messages go out) to ${fam} famil${fam==1?"y":"ies"}. ${pend?pend+" clip"+(pend>1?"s":"")+" still under review will follow once verified.":""}</div>`:""}
+${pend?`<p class="m">${pend} clip${pend>1?"s are":" is"} still unresolved. The recap does not wait for them.</p>`:""}`}
+
+function parent(){const c=S.child,mine=S.clips.filter(x=>isOk(x)&&x.n==c),rep=S.clips.filter(x=>x.flag&&x.rep==c);
+const sel=`<label class="m" for="ch">Viewing as the parent of</label> <select id="ch" data-a="child">${opts(c)}</select>`;
+if(!S.sent)return `<h1>Parent reel</h1>${sel}<div class="card"><p>No reel yet. Families see their child’s highlights after the coach sends the recap.</p>${S.role==="coach"?`<button class="p" data-a="go" data-id="recap">Go to the recap</button>`:""}</div>`;
+return `<h1>${nm(c)}’s reel <span class="m">#${c}</span></h1><p class="m">${M().name} · ${M().date}</p>${sel}
+${S.note?`<div class="ok">${esc(S.note)}</div>`:""}
+${mine.length?`<div class="cl" style="margin-top:10px">${mine.map(x=>`<div class="card"><div class="row"><div class="th">${S.play===x.id?"Playing sample clip…":`<div><b>#${x.n}</b>sample frame</div>`}</div><div class="grow"><h3>Clip ${x.id} · ${x.ts}</h3>
+<div class="a"><button data-a="play" data-id="${x.id}">${S.play===x.id?"Stop":"Play"}</button><button data-a="share" data-id="${x.id}">Share</button><button class="d" data-a="flag" data-id="${x.id}">Not my kid</button></div></div></div></div>`).join("")}</div>`:`<div class="card"><p>No confirmed clips for ${nm(c)} yet.</p></div>`}
+${rep.length?`<h2>Reported clips</h2>${rep.map(x=>`<div class="card"><b>Clip ${x.id} · ${x.ts}</b> <span class="bd s-review">Under review by coach</span><div class="m">Hidden from this reel while it is checked.</div></div>`).join("")}`:""}
+<p class="m">You can report a mistake, but only the coach can change who a clip belongs to.</p>`}
+
+const VIEWS={dashboard,match,results,verify,recap,parent};
+function go(p){if(S.role==="parent")p="parent";S.page=p;S.note="";S.flash="";try{history.replaceState(null,"","#"+p)}catch(e){}draw(true)}
+function draw(f){const pg=S.role==="parent"?[PAGES[5]]:PAGES;
+document.getElementById("nav").innerHTML=pg.map(([k,l])=>`<button data-a="go" data-id="${k}" ${k===S.page?'aria-current="page"':""}>${l}${k==="verify"&&cnt("review")?" ("+cnt("review")+")":""}</button>`).join("");
+document.getElementById("rc").setAttribute("aria-pressed",S.role==="coach");document.getElementById("rp").setAttribute("aria-pressed",S.role==="parent");
+const v=document.getElementById("v");v.innerHTML=VIEWS[S.page]();if(f)v.focus({preventScroll:false});
+try{sessionStorage.setItem("sr",JSON.stringify(S))}catch(e){}}
+function next(id){const q=S.clips.filter(c=>c.st==="review"&&c.id!==id);S.vid=q.length?q[0].id:null}
+document.addEventListener("click",e=>{
+if(e.target.id==="reset"){S=fresh();try{sessionStorage.removeItem("sr")}catch(x){}return draw(true)}
+const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id,c=S.clips.find(x=>x.id===id);
+if(a==="go")return go(id);
+if(a==="role"){S.role=id;return go(id==="parent"?"parent":"dashboard")}
+if(a==="detect"){S.busy=true;draw();return void setTimeout(()=>{detect();go("results")},1800)}
+if(a==="open"){S.vid=id;S.flash="";return go("verify")}
+if(S.role!=="coach"&&["confirm","assign","unk","out","prev","send"].includes(a))return;
+if(a==="confirm"){c.st="ok";c.flag=false;logit(COACH,`Confirmed clip ${c.id} as #${c.n} ${nm(c.n)}`);S.flash=`Clip ${c.id} approved for ${nm(c.n)}.`;next(id)}
+if(a==="assign"){const n=+document.getElementById("as").value;logit(COACH,`Assigned clip ${c.id} to #${n} ${nm(n)} (AI said #${c.read} ${nm(c.read)})`);c.n=n;c.st="ok";c.flag=false;S.flash=`Clip ${c.id} assigned to ${nm(n)}.`;next(id)}
+if(a==="unk"){c.st="unk";logit(COACH,`Marked clip ${c.id} unidentified`);S.flash=`Clip ${c.id} marked unidentified and excluded.`;next(id)}
+if(a==="out"){c.st="out";logit(COACH,`Rejected clip ${c.id}`);S.flash=`Clip ${c.id} rejected and excluded.`;next(id)}
+if(a==="prev")S.prev=!S.prev;
+if(a==="send"){S.sent=true;S.prev=true;logit(COACH,"Sent weekly recap (simulated) with "+S.clips.filter(isOk).length+" approved clips")}
+if(a==="play")S.play=S.play===id?null:id;
+if(a==="share")S.note=`Share link for clip ${id} copied (simulated).`;
+if(a==="flag"){c.st="review";c.flag=true;c.rep=S.child;S.play=null;S.vid=c.id;logit("Parent of "+nm(S.child),`Reported clip ${c.id} as not their child`);S.note="Thanks. Clip "+c.id+" is hidden from this reel and your coach will check it."}
+draw()});
+document.addEventListener("change",e=>{const t=e.target;
+if(t.dataset.a==="match"){S.match=+t.value;draw()}
+if(t.dataset.a==="child"){S.child=+t.value;S.note="";S.play=null;draw()}
+if(t.id==="up"&&t.files[0]){S.file=t.files[0].name;draw()}});
+if(S.role==="parent")S.page="parent";else{const h=location.hash.slice(1);if(PAGES.some(p=>p[0]===h))S.page=h}
+draw();
+</script>
+</body>
+</html>
